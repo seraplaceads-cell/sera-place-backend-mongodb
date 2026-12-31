@@ -1,22 +1,19 @@
-
-import 'dotenv/config';
+import type { Request, Response } from 'express';
 import app from './app.js';
-import { envVars } from './app/config/env.js';
 import connectMongoDB from './app/lib/mongodb.js';
 
-const bootstrap = async () => {
+const handler = async (req: Request, res: Response): Promise<void> => {
   try {
     await connectMongoDB();
-
-    app.listen(envVars.PORT, () => {
-      console.log(
-        `🚀 Server is running on http://localhost:${envVars.PORT}`,
-      );
-    });
+    app(req, res);
   } catch (error) {
-    console.error('Server startup error:', error);
-    process.exit(1);
+    console.error('Serverless request error:', error);
+
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error',
+    });
   }
 };
 
-bootstrap();
+export default handler;

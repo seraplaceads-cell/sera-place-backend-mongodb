@@ -1,16 +1,23 @@
-
 import mongoose from 'mongoose';
 import { envVars } from '../config/env.js';
 
-const connectMongoDB = async (): Promise<void> => {
-  try {
-    await mongoose.connect(envVars.MONGODB_URI);
+let connectionPromise: Promise<typeof mongoose> | null = null;
 
-    console.log('MongoDB connected successfully');
-  } catch (error) {
-    console.error('MongoDB connection failed:', error);
-    process.exit(1);
+const connectMongoDB = async (): Promise<void> => {
+  if (mongoose.connection.readyState === 1) {
+    return;
   }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(envVars.MONGODB_URI)
+      .catch((error) => {
+        connectionPromise = null;
+        throw error;
+      });
+  }
+
+  await connectionPromise;
 };
 
 export default connectMongoDB;

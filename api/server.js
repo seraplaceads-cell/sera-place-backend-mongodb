@@ -5,9 +5,6 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// src/server.ts
-import "dotenv/config";
-
 // src/app.ts
 import express4 from "express";
 
@@ -7339,29 +7336,35 @@ var app_default = app;
 
 // src/app/lib/mongodb.ts
 import mongoose26 from "mongoose";
+var connectionPromise = null;
 var connectMongoDB = async () => {
-  try {
-    await mongoose26.connect(envVars.MONGODB_URI);
-    console.log("MongoDB connected successfully");
-  } catch (error) {
-    console.error("MongoDB connection failed:", error);
-    process.exit(1);
+  if (mongoose26.connection.readyState === 1) {
+    return;
   }
+  if (!connectionPromise) {
+    connectionPromise = mongoose26.connect(envVars.MONGODB_URI).catch((error) => {
+      connectionPromise = null;
+      throw error;
+    });
+  }
+  await connectionPromise;
 };
 var mongodb_default = connectMongoDB;
 
 // src/server.ts
-var bootstrap = async () => {
+var handler = async (req, res) => {
   try {
     await mongodb_default();
-    app_default.listen(envVars.PORT, () => {
-      console.log(
-        `\u{1F680} Server is running on http://localhost:${envVars.PORT}`
-      );
-    });
+    app_default(req, res);
   } catch (error) {
-    console.error("Server startup error:", error);
-    process.exit(1);
+    console.error("Serverless request error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
   }
 };
-bootstrap();
+var server_default = handler;
+export {
+  server_default as default
+};
