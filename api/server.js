@@ -6467,8 +6467,7 @@ var DashboardController = {
 
 // src/app/modules/dashboard-analytics/dashboard.route.ts
 var router16 = Router13();
-var accessRole14 = auth("ADMIN" /* ADMIN */, "SUPER_ADMIN" /* SUPER_ADMIN */);
-router16.get("/", accessRole14, DashboardController.getDashboard);
+router16.get("/", DashboardController.getDashboard);
 var DashboardRoutes = router16;
 
 // src/app/modules/reviews/review.route.ts
@@ -6703,16 +6702,16 @@ var ReviewController = {
 
 // src/app/modules/reviews/review.route.ts
 var router17 = Router14();
-var accessRole15 = auth("ADMIN" /* ADMIN */, "SUPER_ADMIN" /* SUPER_ADMIN */);
+var accessRole14 = auth("ADMIN" /* ADMIN */, "SUPER_ADMIN" /* SUPER_ADMIN */);
 router17.post("/", ReviewController.createReview);
 router17.get(
   "/product/:productId",
-  accessRole15,
+  accessRole14,
   ReviewController.getProductReviews
 );
-router17.get("/:id", accessRole15, ReviewController.getSingleReview);
-router17.patch("/:id", accessRole15, ReviewController.updateReview);
-router17.delete("/:id", accessRole15, ReviewController.deleteReview);
+router17.get("/:id", accessRole14, ReviewController.getSingleReview);
+router17.patch("/:id", accessRole14, ReviewController.updateReview);
+router17.delete("/:id", accessRole14, ReviewController.deleteReview);
 var ReviewRoutes = router17;
 
 // src/app/modules/steadfast-booking/steadfast.route.ts
